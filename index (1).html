@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مُعَلِّم القرآن للصغار</title>
+<style>
+  :root {
+    --sky: #E3F2FD;
+    --sky-dark: #1565C0;
+    --mint: #E8F5E9;
+    --mint-dark: #2E7D32;
+    --cream: #FFFDF7;
+    --gold: #FFB300;
+    --gold-light: #FFF8E1;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #CBD5E1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, var(--sky) 0%, var(--mint) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 92px;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+  .screen { display: none; padding: 12px; max-width: 1100px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  .topbar {
+    background: rgba(255,255,255,0.95);
+    border-bottom: 2px solid #BBDEFB;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .profile-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--sky);
+    padding: 4px 12px 4px 6px;
+    border-radius: 30px;
+    border: 1.5px solid #90CAF9;
+  }
+  .avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #FFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 2px solid var(--gold);
+    overflow: hidden;
+  }
+  .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-pill {
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+    background: #F1F5F9;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-pill.primary { background: var(--mint-dark); color: #FFF; border-color: var(--mint-dark); }
+  .btn-pill.gold { background: var(--gold); color: #1E293B; border-color: #FFA000; }
+
+  .welcome-card {
+    background: #FFF;
+    border-radius: 24px;
+    padding: 20px;
+    max-width: 560px;
+    margin: 14px auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    border: 2px solid #BBDEFB;
+    text-align: center;
+  }
+  .welcome-card h1 { color: var(--mint-dark); font-size: 24px; margin-bottom: 6px; }
+  .welcome-card p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .input-box {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 2px solid #90CAF9;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+    background: #F8FAFC;
+  }
+  .gender-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .gender-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #F8FAFC;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .gender-btn.selected { border-color: var(--sky-dark); background: var(--sky); color: var(--sky-dark); }
+
+  .photo-preview-wrap {
+    margin: 10px auto;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 3px dashed var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--gold-light);
+    font-size: 42px;
+  }
+  .photo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  .avatar-grid {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+  .avatar-opt {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 24px;
+    background: #F1F5F9;
+    border: 2px solid transparent;
+  }
+  .avatar-opt.selected { border-color: var(--mint-dark); background: var(--mint); }
+
+  .btn-upload {
+    background: var(--sky);
+    color: var(--sky-dark);
+    border: 1.5px solid #90CAF9;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 14px;
+    display: inline-block;
+  }
+  .btn-start {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #2E7D32, #43A047);
+    color: #FFF;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(46,125,50,0.3);
+  }
+
+  .map-header {
+    background: #FFF;
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 1.5px solid #BBDEFB;
+  }
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+  }
+  .surah-node {
+    background: #FFF;
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    border: 2px solid #BBDEFB;
+  }
+  .surah-node:active { transform: scale(0.97); }
+  .surah-node.done { background: var(--mint); border-color: #66BB6A; }
+  .surah-node.first-node { background: var(--gold-light); border-color: var(--gold); }
+  .surah-num {
+    display: inline-block;
+    background: var(--sky);
+    color: var(--sky-dark);
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+  }
+  .surah-name { font-size: 16px; font-weight: bold; color: var(--text); }
+  .surah-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .surah-stars { font-size: 13px; margin-top: 4px; color: var(--gold); }
+
+  .reader-controls {
+    background: #FFF;
+    border-radius: 16px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 1.5px solid #BBDEFB;
+  }
+  .reciter-select {
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1.5px solid #90CAF9;
+    background: var(--sky);
+    color: var(--sky-dark);
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .mode-select {
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1.5px solid #A5D6A7;
+    background: var(--mint);
+    color: var(--mint-dark);
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .play-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .btn-play {
+    background: var(--mint-dark);
+    color: #FFF;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .btn-stop {
+    background: #EF4444;
+    color: #FFF;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .status-badge {
+    background: var(--gold-light);
+    border: 1.5px solid var(--gold);
+    color: #92400E;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    width: 100%;
+    text-align: center;
+  }
+
+  .mushaf-page {
+    background: var(--cream);
+    border: 3px solid #D4AF37;
+    border-radius: 20px;
+    padding: 18px 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    min-height: 240px;
+  }
+  .surah-banner {
+    background: linear-gradient(90deg, #E8F5E9, #FFF8E1, #E8F5E9);
+    border: 2px solid #D4AF37;
+    border-radius: 14px;
+    padding: 8px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--mint-dark);
+    margin-bottom: 12px;
+  }
+  .bismillah {
+    text-align: center;
+    font-size: 21px;
+    color: #334155;
+    margin-bottom: 14px;
+    font-weight: bold;
+  }
+  .ayahs-flow {
+    font-size: 24px;
+    line-height: 2.15;
+    text-align: justify;
+    color: #111827;
+    word-spacing: 2px;
+  }
+  .ayah-span {
+    padding: 2px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .ayah-span.active-solo {
+    background: #FEF08A;
+    border-bottom: 3px solid #F59E0B;
+  }
+  .ayah-span.active-group {
+    background: #BBF7D0;
+    border-bottom: 3px solid #16A34A;
+  }
+  .ayah-end {
+    display: inline-block;
+    color: #B45309;
+    font-size: 18px;
+    margin: 0 4px;
+    font-weight: bold;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .cert-card {
+    background: #FFF;
+    border: 2px solid #CBD5E1;
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+    opacity: 0.72;
+  }
+  .cert-card.unlocked {
+    opacity: 1;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF8E1 100%);
+    border: 2.5px solid #F59E0B;
+  }
+  .cert-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .cert-modal.open { display: flex; }
+  .cert-paper {
+    background: #FFFDF7;
+    border: 6px double #D97706;
+    border-radius: 22px;
+    padding: 20px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+  }
+  .cert-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 3px solid #D97706;
+    margin: 8px auto;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    background: #FFF;
+  }
+  .cert-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .owl-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255,255,255,0.98);
+    border-top: 2.5px solid #90CAF9;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 60;
+    box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
+  }
+  .owl-face {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .owl-bubble {
+    flex: 1;
+    background: var(--sky);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-weight: bold;
+    color: #0F172A;
+    line-height: 1.4;
+  }
+  .owl-speak-btn {
+    background: var(--gold);
+    color: #1E293B;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar" style="display:none;">
+  <div class="profile-chip" onclick="showScreen('welcome')">
+    <div class="avatar-circle" id="topAvatar">🧒</div>
+    <div>
+      <div id="topName" style="font-weight:bold; font-size:13px;">البطل</div>
+      <div id="topProgress" style="font-size:11px; color:var(--mint-dark);">0 / 114 سورة</div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn-pill primary" onclick="showScreen('map')">🗺️ خريطة السور</button>
+    <button class="btn-pill gold" onclick="showScreen('certs')">🏆 الشهادات</button>
+  </div>
+</div>
+
+<!-- 1. Welcome Screen -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-card">
+    <div style="font-size:44px; margin-bottom:4px;">🦉📖</div>
+    <h1>مُعَلِّم القرآن للصغار</h1>
+    <p>اكتب اسمك واختر صورتك لنبدأ رحلة حفظ القرآن الكريم خطوة بخطوة</p>
+
+    <input type="text" id="childNameInput" class="input-box" placeholder="اكتب اسمك هنا يا بطل...">
+
+    <div class="gender-row">
+      <button type="button" class="gender-btn selected" id="btnBoy" onclick="selectGender('boy')">👦 ولد</button>
+      <button type="button" class="gender-btn" id="btnGirl" onclick="selectGender('girl')">👧 بنت</button>
+    </div>
+
+    <div class="photo-preview-wrap" id="photoPreview">👦</div>
+
+    <div class="avatar-grid">
+      <button type="button" class="avatar-opt selected" onclick="pickEmojiAvatar('👦', this)">👦</button>
+      <button type="button" class="avatar-opt" onclick="pickEmojiAvatar('👧', this)">👧</button>
+      <button type="button" class="avatar-opt" onclick="pickEmojiAvatar('🧒', this)">🧒</button>
+      <button type="button" class="avatar-opt" onclick="pickEmojiAvatar('🧕', this)">🧕</button>
+      <button type="button" class="avatar-opt" onclick="pickEmojiAvatar('🦁', this)">🦁</button>
+      <button type="button" class="avatar-opt" onclick="pickEmojiAvatar('🌟', this)">🌟</button>
+    </div>
+
+    <button type="button" class="btn-upload" onclick="triggerPhotoPick()">📷 اختر صورتك من الهاتف</button>
+    <input type="file" id="htmlFileInput" accept="image/*" style="display:none" onchange="handleHtmlFile(this)">
+
+    <button type="button" class="btn-start" onclick="saveProfileAndStart()">🚀 ابدأ رحلة الحفظ الآن</button>
+  </div>
+</div>
+
+<!-- 2. Map Screen -->
+<div class="screen" id="screen-map">
+  <div class="map-header">
+    <div>
+      <h2 style="font-size:18px; color:var(--mint-dark);">🗺️ خريطة رحلة الحفظ</h2>
+      <div style="font-size:12px; color:var(--muted);">نبدأ بسورة الفاتحة ثم من الناس إلى البقرة</div>
+    </div>
+    <div style="font-size:13px; font-weight:bold; color:var(--sky-dark);" id="mapStats">السور المحفوظة: 0</div>
+  </div>
+  <div class="map-grid" id="mapGrid"></div>
+</div>
+
+<!-- 3. Reader Screen -->
+<div class="screen" id="screen-reader">
+  <div class="reader-controls">
+    <button class="btn-pill" onclick="stopReading(); showScreen('map');">🔙 الخريطة</button>
+    <select id="reciterSelect" class="reciter-select" onchange="onReciterChange()">
+      <option value="minshawi">🎙️ المنشاوي (المصحف المعلم مع الأطفال)</option>
+      <option value="husary">🎙️ الحصري (المصحف المعلم)</option>
+    </select>
+    <select id="readModeSelect" class="mode-select" onchange="onReciterChange()">
+      <option value="repeat">🔁 تحفيظ بالتكرار والربط (الأساسي)</option>
+      <option value="continuous">▶️ قراءة متصلة مرة واحدة</option>
+    </select>
+    <div class="play-controls">
+      <button class="btn-play" id="btnPlay" onclick="startMemorization(1)">▶️ ابدأ القراءة</button>
+      <button class="btn-stop" onclick="stopReading()">⏹️ إيقاف</button>
+      <button class="btn-pill gold" onclick="completeCurrentSurah()">✅ أتممت الحفظ</button>
+    </div>
+    <div class="status-badge" id="stepStatus">اضغط "ابدأ القراءة" أو اضغط على أي آية للبدء منها</div>
+  </div>
+
+  <div class="mushaf-page">
+    <div class="surah-banner" id="readerSurahTitle">سورة الفاتحة</div>
+    <div class="bismillah" id="readerBismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="ayahs-flow" id="ayahsContainer">جاري تحميل الآيات...</div>
+  </div>
+</div>
+
+<!-- 4. Certificates Screen -->
+<div class="screen" id="screen-certs">
+  <div class="map-header">
+    <div>
+      <h2 style="font-size:18px; color:#B45309;">🏆 لوحة الشهادات الذهبية</h2>
+      <div style="font-size:12px; color:var(--muted);">تُفتح الشهادات تلقائياً عند إتمام حفظ السور والأجزاء</div>
+    </div>
+    <button class="btn-pill" onclick="showScreen('map')">🔙 العودة للخريطة</button>
+  </div>
+  <div class="cert-grid" id="certGrid"></div>
+</div>
+
+<!-- Certificate Popup Modal -->
+<div class="cert-modal" id="certModal" onclick="if(event.target===this) closeCertModal()">
+  <div class="cert-paper">
+    <div style="font-size:36px;">🏅✨</div>
+    <h2 style="color:#B45309; font-size:22px; margin:4px 0;">شهادة تفوق وإتقان</h2>
+    <p style="font-size:14px; color:#475569;">تُمنح هذه الشهادة الذهبية للبطل / البطلة</p>
+    <div class="cert-avatar" id="modalCertAvatar">🧒</div>
+    <h3 id="modalCertName" style="font-size:21px; color:var(--mint-dark); margin:6px 0;">اسم الطفل</h3>
+    <p id="modalCertTitle" style="font-size:16px; font-weight:bold; color:#1E293B; margin:8px 0;">لإتمام حفظ سورة الفاتحة</p>
+    <p style="font-size:12px; color:#64748B; margin-bottom:14px;">بارك الله فيك وجعلك من أهل القرآن وخاصته</p>
+    <button class="btn-pill primary" onclick="closeCertModal()">رائع! إغلاق</button>
+  </div>
+</div>
+
+<!-- Owl Character Bar -->
+<div class="owl-bar">
+  <div class="owl-face">🦉</div>
+  <div class="owl-bubble" id="owlText">أهلاً بك يا بطل! اكتب اسمك واختر صورتك لنبدأ رحلة القرآن معاً.</div>
+  <button class="owl-speak-btn" onclick="speakLastOwl()" title="إعادة الصوت">🔊</button>
+</div>
+
+<script>
+const SURAHS = [
+  [1,"الفاتحة",7,[1]],[2,"البقرة",286,[1,2,3]],[3,"آل عمران",200,[3,4]],[4,"النساء",176,[4,5,6]],
+  [5,"المائدة",120,[6,7]],[6,"الأنعام",165,[7,8]],[7,"الأعراف",206,[8,9]],[8,"الأنفال",75,[9,10]],
+  [9,"التوبة",129,[10,11]],[10,"يونس",109,[11]],[11,"هود",123,[11,12]],[12,"يوسف",111,[12,13]],
+  [13,"الرعد",43,[13]],[14,"إبراهيم",52,[13]],[15,"الحجر",99,[13,14]],[16,"النحل",128,[14]],
+  [17,"الإسراء",111,[15]],[18,"الكهف",110,[15,16]],[19,"مريم",98,[16]],[20,"طه",135,[16]],
+  [21,"الأنبياء",112,[17]],[22,"الحج",78,[17]],[23,"المؤمنون",118,[18]],[24,"النور",64,[18]],
+  [25,"الفرقان",77,[18,19]],[26,"الشعراء",227,[19]],[27,"النمل",93,[19,20]],[28,"القصص",88,[20]],
+  [29,"العنكبوت",69,[20,21]],[30,"الروم",60,[21]],[31,"لقمان",34,[21]],[32,"السجدة",30,[21]],
+  [33,"الأحزاب",73,[21,22]],[34,"سبأ",54,[22]],[35,"فاطر",45,[22]],[36,"يس",83,[22,23]],
+  [37,"الصافات",182,[23]],[38,"ص",88,[23]],[39,"الزمر",75,[23,24]],[40,"غافر",85,[24]],
+  [41,"فصلت",54,[24,25]],[42,"الشورى",53,[25]],[43,"الزخرف",89,[25]],[44,"الدخان",59,[25]],
+  [45,"الجاثية",37,[25]],[46,"الأحقاف",35,[26]],[47,"محمد",38,[26]],[48,"الفتح",29,[26]],
+  [49,"الحجرات",18,[26]],[50,"ق",45,[26]],[51,"الذاريات",60,[26,27]],[52,"الطور",49,[27]],
+  [53,"النجم",62,[27]],[54,"القمر",55,[27]],[55,"الرحمن",78,[27]],[56,"الواقعة",96,[27]],
+  [57,"الحديد",29,[27]],[58,"المجادلة",22,[28]],[59,"الحشر",24,[28]],[60,"الممتحنة",13,[28]],
+  [61,"الصف",14,[28]],[62,"الجمعة",11,[28]],[63,"المنافقون",11,[28]],[64,"التغابن",18,[28]],
+  [65,"الطلاق",12,[28]],[66,"التحريم",12,[28]],[67,"الملك",30,[29]],[68,"القلم",52,[29]],
+  [69,"الحاقة",52,[29]],[70,"المعارج",44,[29]],[71,"نوح",28,[29]],[72,"الجن",28,[29]],
+  [73,"المزمل",20,[29]],[74,"المدثر",56,[29]],[75,"القيامة",40,[29]],[76,"الإنسان",31,[29]],
+  [77,"المرسلات",50,[29]],[78,"النبأ",40,[30]],[79,"النازعات",46,[30]],[80,"عبس",42,[30]],
+  [81,"التكوير",29,[30]],[82,"الانفطار",19,[30]],[83,"المطففين",36,[30]],[84,"الانشقاق",25,[30]],
+  [85,"البروج",22,[30]],[86,"الطارق",17,[30]],[87,"الأعلى",19,[30]],[88,"الغاشية",26,[30]],
+  [89,"الفجر",30,[30]],[90,"البلد",20,[30]],[91,"الشمس",15,[30]],[92,"الليل",21,[30]],
+  [93,"الضحى",11,[30]],[94,"الشرح",8,[30]],[95,"التين",8,[30]],[96,"العلق",19,[30]],
+  [97,"القدر",5,[30]],[98,"البينة",8,[30]],[99,"الزلزلة",8,[30]],[100,"العاديات",11,[30]],
+  [101,"القارعة",11,[30]],[102,"التكاثر",8,[30]],[103,"العصر",3,[30]],[104,"الهمزة",9,[30]],
+  [105,"الفيل",5,[30]],[106,"قريش",4,[30]],[107,"الماعون",7,[30]],[108,"الكوثر",3,[30]],
+  [109,"الكافرون",6,[30]],[110,"النصر",3,[30]],[111,"المسد",5,[30]],[112,"الإخلاص",4,[30]],
+  [113,"الفلق",5,[30]],[114,"الناس",6,[30]]
+];
+
+const MAP_ORDER = [SURAHS[0]];
+for (let i = 113; i >= 1; i--) MAP_ORDER.push(SURAHS[i]);
+
+let state = {
+  name: "",
+  gender: "boy",
+  avatarType: "emoji",
+  avatarVal: "👦",
+  completed: []
+};
+
+let lastOwlMsg = "أهلاً بك يا بطل! اكتب اسمك واختر صورتك لنبدأ رحلة القرآن معاً.";
+let currentSurah = null;
+let currentAyahs = [];
+let playQueue = [];
+let queuePos = 0;
+let isPlaying = false;
+let stepTimer = null;
+
+const playerA = new Audio();
+const playerB = new Audio();
+playerA.preload = "auto";
+playerB.preload = "auto";
+let activePlayer = playerA;
+let owlAudio = new Audio();
+
+try {
+  const saved = localStorage.getItem("quran_kids_state_v9");
+  if (saved) state = Object.assign(state, JSON.parse(saved));
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem("quran_kids_state_v9", JSON.stringify(state)); } catch (e) {}
+}
+
+function owlSay(text, withVoice = true) {
+  lastOwlMsg = text;
+  document.getElementById("owlText").textContent = text;
+  if (!withVoice) return;
+
+  try { owlAudio.pause(); } catch (e) {}
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      u.rate = 0.95;
+      u.pitch = 1.15;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+
+  try {
+    const encoded = encodeURIComponent(text.slice(0, 180));
+    owlAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q=${encoded}`;
+    owlAudio.play().catch(() => {});
+  } catch (e) {}
+}
+
+function speakLastOwl() {
+  owlSay(lastOwlMsg, true);
+}
+
+function selectGender(g) {
+  state.gender = g;
+  document.getElementById("btnBoy").classList.toggle("selected", g === "boy");
+  document.getElementById("btnGirl").classList.toggle("selected", g === "girl");
+  if (state.avatarType === "emoji") {
+    state.avatarVal = g === "boy" ? "👦" : "👧";
+    updatePhotoPreview();
+  }
+}
+
+function pickEmojiAvatar(emoji, btn) {
+  state.avatarType = "emoji";
+  state.avatarVal = emoji;
+  document.querySelectorAll(".avatar-opt").forEach(b => b.classList.remove("selected"));
+  if (btn) btn.classList.add("selected");
+  updatePhotoPreview();
+}
+
+function updatePhotoPreview() {
+  const box = document.getElementById("photoPreview");
+  if (state.avatarType === "img" && state.avatarVal) {
+    box.innerHTML = `<img src="${state.avatarVal}" alt="صورة الطفل">`;
+  } else {
+    box.textContent = state.avatarVal || "👦";
+  }
+}
+
+function triggerPhotoPick() {
+  try {
+    if (window.Android && typeof window.Android.pickImage === "function") {
+      window.Android.pickImage();
+      return;
+    }
+  } catch (e) {}
+  document.getElementById("htmlFileInput").click();
+}
+
+function handleHtmlFile(input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 250;
+      canvas.height = 250;
+      canvas.getContext("2d").drawImage(img, 0, 0, 250, 250);
+      setChildPhotoFromAndroid(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+window.setChildPhotoFromAndroid = function(photoDataOrUrl) {
+  if (!photoDataOrUrl) return;
+  state.avatarType = "img";
+  state.avatarVal = photoDataOrUrl;
+  saveState();
+  updatePhotoPreview();
+  refreshTopBar();
+  owlSay("ما شاء الله! صورتك جميلة جداً يا " + (state.name || "بطل") + "!");
+};
+
+function refreshTopBar() {
+  const titleWord = state.gender === "girl" ? "البطلة" : "البطل";
+  document.getElementById("topName").textContent = state.name ? `${titleWord} ${state.name}` : titleWord;
+  document.getElementById("topProgress").textContent = `${state.completed.length} / 114 سورة`;
+  const topAv = document.getElementById("topAvatar");
+  if (state.avatarType === "img") {
+    topAv.innerHTML = `<img src="${state.avatarVal}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+  } else {
+    topAv.textContent = state.avatarVal;
+  }
+}
+
+function saveProfileAndStart() {
+  const inp = document.getElementById("childNameInput").value.trim();
+  state.name = inp || (state.gender === "girl" ? "سارة" : "أحمد");
+  saveState();
+  refreshTopBar();
+  document.getElementById("topbar").style.display = "flex";
+  renderMap();
+  showScreen("map");
+  owlSay(`أهلاً بك يا ${state.name}! اضغط على سورة الفاتحة في بداية الخريطة لنبدأ الحفظ.`);
+}
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  if (name === "map") renderMap();
+  if (name === "certs") renderCerts();
+}
+
+function renderMap() {
+  document.getElementById("mapStats").textContent = `السور المحفوظة: ${state.completed.length} من 114`;
+  const grid = document.getElementById("mapGrid");
+  let html = "";
+  MAP_ORDER.forEach((s, idx) => {
+    const [num, name, count] = s;
+    const isDone = state.completed.includes(num);
+    const cls = isDone ? "surah-node done" : (idx === 0 ? "surah-node first-node" : "surah-node");
+    html += `
+      <div class="${cls}" onclick="openSurah(${num})">
+        <div class="surah-num">${idx === 0 ? "البداية • 1" : "سورة " + num}</div>
+        <div class="surah-name">سورة ${name}</div>
+        <div class="surah-meta">${count} آيات</div>
+        <div class="surah-stars">${isDone ? "⭐⭐⭐ تم الحفظ" : "☆☆☆ اضغط للحفظ"}</div>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+async function openSurah(num) {
+  stopReading();
+  currentSurah = SURAHS.find(s => s[0] === num);
+  const [sNum, sName, aCount] = currentSurah;
+
+  document.getElementById("readerSurahTitle").textContent = `سورة ${sName}`;
+  document.getElementById("readerBismillah").style.display = (sNum === 1 || sNum === 9) ? "none" : "block";
+  document.getElementById("stepStatus").textContent = "جاري تحميل الآيات...";
+  document.getElementById("ayahsContainer").innerHTML = "جاري تجهيز نص السورة...";
+  showScreen("reader");
+
+  owlSay(`هيا نحفظ سورة ${sName} يا ${state.name}! اضغط على زر ابدأ القراءة.`);
+
+  const cacheKey = "surah_txt_v7_" + sNum;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    if (cached && cached.length === aCount) {
+      currentAyahs = cached;
+      renderAyahs();
+      return;
+    }
+  } catch (e) {}
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${sNum}/quran-uthmani`, { signal: controller.signal });
+    clearTimeout(timer);
+    const data = await res.json();
+    if (data && data.data && data.data.ayahs) {
+      currentAyahs = data.data.ayahs.map(a => {
+        let txt = a.text;
+        if (sNum !== 1 && a.numberInSurah === 1) {
+          txt = txt.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, "").replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/, "");
+        }
+        return { num: a.numberInSurah, text: txt };
+      });
+      try { localStorage.setItem(cacheKey, JSON.stringify(currentAyahs)); } catch (e) {}
+      renderAyahs();
+      return;
+    }
+  } catch (e) {}
+
+  currentAyahs = [];
+  for (let i = 1; i <= aCount; i++) {
+    currentAyahs.push({ num: i, text: `الآية رقم (${i}) من سورة ${sName}` });
+  }
+  renderAyahs();
+}
+
+function renderAyahs() {
+  const container = document.getElementById("ayahsContainer");
+  const total = currentAyahs.length;
+  if (total <= 60) {
+    container.innerHTML = currentAyahs.map(a =>
+      `<span class="ayah-span" id="ayah-${a.num}" onclick="startMemorization(${a.num})">${a.text}<span class="ayah-end">﴿${a.num}﴾</span></span>`
+    ).join(" ");
+    document.getElementById("stepStatus").textContent = "جاهز! اضغط (ابدأ القراءة) أو المس أي آية";
+    return;
+  }
+
+  container.innerHTML = "";
+  let idx = 0;
+  function appendChunk() {
+    if (idx >= total) {
+      document.getElementById("stepStatus").textContent = "جاهز! اضغط (ابدأ القراءة) أو المس أي آية";
+      return;
+    }
+    const end = Math.min(idx + 50, total);
+    let chunkHtml = "";
+    for (let i = idx; i < end; i++) {
+      const a = currentAyahs[i];
+      chunkHtml += `<span class="ayah-span" id="ayah-${a.num}" onclick="startMemorization(${a.num})">${a.text}<span class="ayah-end">﴿${a.num}﴾</span></span> `;
+    }
+    container.insertAdjacentHTML("beforeend", chunkHtml);
+    idx = end;
+    requestAnimationFrame(appendChunk);
+  }
+  appendChunk();
+}
+
+function pad3(n) { return String(n).padStart(3, "0"); }
+
+function getAyahAudioUrl(surahNum, ayahNum) {
+  const reciter = document.getElementById("reciterSelect").value;
+  const folder = reciter === "husary"
+    ? "Husary_Muallim_128kbps"
+    : "Minshawy_Teacher_128kbps";
+  return `https://everyayah.com/data/${folder}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`;
+}
+
+// Build queue based on selected mode: 'repeat' (default) or 'continuous' (once straight through)
+function buildMemorizationQueue(startAyah = 1) {
+  const total = currentAyahs.length;
+  const mode = document.getElementById("readModeSelect").value;
+  const q = [];
+
+  if (mode === "continuous") {
+    for (let i = startAyah; i <= total; i++) {
+      q.push({
+        ayah: i,
+        mode: "solo",
+        highlight: [i],
+        label: `قراءة متصلة — الآية (${i}) من ${total}`
+      });
+    }
+    return q;
+  }
+
+  // Default: Cumulative 3x repeat mode
+  for (let i = startAyah; i <= total; i++) {
+    for (let r = 1; r <= 3; r++) {
+      q.push({
+        ayah: i,
+        mode: "solo",
+        highlight: [i],
+        label: `الآية (${i}) منفردة — تكرار ${r} من 3`
+      });
+    }
+    if (i >= 2) {
+      const winStart = Math.max(1, i - 2);
+      const group = [];
+      for (let k = winStart; k <= i; k++) group.push(k);
+      for (let r = 1; r <= 3; r++) {
+        group.forEach(aNum => {
+          q.push({
+            ayah: aNum,
+            mode: "group",
+            highlight: group,
+            label: `ربط الآيات (${group.join(" + ")}) معاً — تكرار ${r} من 3`
+          });
+        });
+      }
+    }
+  }
+  return q;
+}
+
+function startMemorization(startAyah = 1) {
+  if (!currentSurah || currentAyahs.length === 0) return;
+  stopReading();
+  try { owlAudio.pause(); } catch (e) {}
+  playQueue = buildMemorizationQueue(startAyah);
+  queuePos = 0;
+  isPlaying = true;
+  document.getElementById("owlText").textContent = "استمع وردد خلف الشيخ يا " + state.name + "!";
+  playNextStep();
+}
+
+function onReciterChange() {
+  if (isPlaying) {
+    const curItem = playQueue[queuePos] || { ayah: 1 };
+    startMemorization(curItem.ayah);
+  }
+}
+
+function clearHighlights() {
+  document.querySelectorAll(".ayah-span.active-solo, .ayah-span.active-group").forEach(el => {
+    el.classList.remove("active-solo", "active-group");
+  });
+}
+
+function playNextStep() {
+  if (!isPlaying) return;
+  if (queuePos >= playQueue.length) {
+    isPlaying = false;
+    clearHighlights();
+    document.getElementById("stepStatus").textContent = "🎉 أحسنت! أتممت تلاوة السورة كاملة";
+    completeCurrentSurah();
+    return;
+  }
+
+  const item = playQueue[queuePos];
+  document.getElementById("stepStatus").textContent = item.label;
+
+  clearHighlights();
+  item.highlight.forEach(num => {
+    const el = document.getElementById("ayah-" + num);
+    if (el) el.classList.add(item.mode === "solo" ? "active-solo" : "active-group");
+  });
+
+  const activeEl = document.getElementById("ayah-" + item.ayah);
+  if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const url = getAyahAudioUrl(currentSurah[0], item.ayah);
+
+  activePlayer.onended = null;
+  activePlayer.onerror = null;
+  activePlayer.pause();
+
+  activePlayer = (activePlayer === playerA) ? playerB : playerA;
+  const standbyPlayer = (activePlayer === playerA) ? playerB : playerA;
+
+  if (queuePos + 1 < playQueue.length) {
+    const nextItem = playQueue[queuePos + 1];
+    const nextUrl = getAyahAudioUrl(currentSurah[0], nextItem.ayah);
+    if (standbyPlayer.src !== nextUrl) {
+      standbyPlayer.src = nextUrl;
+      standbyPlayer.load();
+    }
+  }
+
+  activePlayer.src = url;
+  activePlayer.onended = () => {
+    if (!isPlaying) return;
+    queuePos++;
+    stepTimer = setTimeout(playNextStep, 180);
+  };
+  activePlayer.onerror = () => {
+    if (!isPlaying) return;
+    document.getElementById("stepStatus").textContent = "جاري تحميل صوت الآية... تأكد من الإنترنت";
+    stepTimer = setTimeout(() => {
+      if (isPlaying) { queuePos++; playNextStep(); }
+    }, 1000);
+  };
+
+  activePlayer.play().catch(() => {
+    document.getElementById("stepStatus").textContent = "اضغط على زر (ابدأ القراءة) لتفعيل الصوت";
+  });
+}
+
+function stopReading() {
+  isPlaying = false;
+  if (stepTimer) clearTimeout(stepTimer);
+  [playerA, playerB].forEach(p => {
+    try { p.onended = null; p.onerror = null; p.pause(); p.currentTime = 0; } catch (e) {}
+  });
+  clearHighlights();
+}
+
+function completeCurrentSurah() {
+  if (!currentSurah) return;
+  const sNum = currentSurah[0];
+  const sName = currentSurah[1];
+  if (!state.completed.includes(sNum)) {
+    state.completed.push(sNum);
+    saveState();
+    refreshTopBar();
+  }
+
+  let certTitle = `لإتمام حفظ سورة ${sName}`;
+  if (sNum === 1) certTitle = "شهادة إتقان سورة الفاتحة";
+  else if ([112, 113, 114].every(n => state.completed.includes(n)) && [112,113,114].includes(sNum)) {
+    certTitle = "شهادة الإخلاص والمعوذتين (الإخلاص والفلق والناس)";
+  }
+
+  for (let j = 1; j <= 30; j++) {
+    const surahsInJuz = SURAHS.filter(s => s[3].includes(j)).map(s => s[0]);
+    if (surahsInJuz.includes(sNum) && surahsInJuz.every(id => state.completed.includes(id))) {
+      certTitle = `شهادة إتمام حفظ الجزء (${j}) كاملاً`;
+      break;
+    }
+  }
+
+  if (state.completed.length === 114) {
+    certTitle = "وسام وشهادة ختم القرآن الكريم كاملاً";
+  }
+
+  owlSay(`مبارك يا ${state.name}! حصلت على ${certTitle}!`);
+  openCertModal(certTitle);
+}
+
+function openCertModal(title) {
+  document.getElementById("modalCertName").textContent = state.name || "البطل";
+  document.getElementById("modalCertTitle").textContent = title;
+  const av = document.getElementById("modalCertAvatar");
+  if (state.avatarType === "img") {
+    av.innerHTML = `<img src="${state.avatarVal}">`;
+  } else {
+    av.textContent = state.avatarVal;
+  }
+  document.getElementById("certModal").classList.add("open");
+}
+
+function closeCertModal() {
+  document.getElementById("certModal").classList.remove("open");
+}
+
+function renderCerts() {
+  const list = [
+    {
+      title: "شهادة سورة الفاتحة",
+      desc: "إتمام حفظ سورة الفاتحة",
+      unlocked: state.completed.includes(1)
+    },
+    {
+      title: "شهادة الإخلاص والفلق والناس",
+      desc: "إتمام حفظ المعوذات وسورة الإخلاص",
+      unlocked: [112, 113, 114].every(n => state.completed.includes(n))
+    }
+  ];
+
+  for (let j = 30; j >= 1; j--) {
+    const surahsInJuz = SURAHS.filter(s => s[3].includes(j)).map(s => s[0]);
+    const doneCount = surahsInJuz.filter(id => state.completed.includes(id)).length;
+    list.push({
+      title: `شهادة الجزء ${j}`,
+      desc: `تم حفظ ${doneCount} من ${surahsInJuz.length} سورة`,
+      unlocked: doneCount === surahsInJuz.length
+    });
+  }
+
+  list.push({
+    title: "شهادة ختم القرآن الكريم",
+    desc: "إتمام حفظ الـ 114 سورة كاملة",
+    unlocked: state.completed.length === 114
+  });
+
+  document.getElementById("certGrid").innerHTML = list.map(c => `
+    <div class="cert-card ${c.unlocked ? "unlocked" : ""}" onclick="${c.unlocked ? `openCertModal('${c.title}')` : `owlSay('أكمل حفظ السور المطلوبة لفتح ${c.title} يا ${state.name}!')`}">
+      <div style="font-size:32px;">${c.unlocked ? "🏆" : "🔒"}</div>
+      <div style="font-weight:bold; font-size:15px; margin:4px 0;">${c.title}</div>
+      <div style="font-size:12px; color:var(--muted);">${c.desc}</div>
+      <div style="margin-top:6px; font-size:12px; font-weight:bold; color:${c.unlocked ? "#B45309" : "#64748B"};">
+        ${c.unlocked ? "اضغط لعرض الشهادة باسمك" : "مغلقة حالياً"}
+      </div>
+    </div>
+  `).join("");
+}
+
+if (state.name) {
+  document.getElementById("childNameInput").value = state.name;
+  selectGender(state.gender);
+  updatePhotoPreview();
+  refreshTopBar();
+  document.getElementById("topbar").style.display = "flex";
+  renderMap();
+  showScreen("map");
+  owlSay(`مرحباً بعودتك يا ${state.name}! اختر سورة من الخريطة لنكمل الحفظ.`, false);
+}
+</script>
+</body>
+</html>
